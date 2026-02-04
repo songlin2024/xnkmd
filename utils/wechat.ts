@@ -47,7 +47,6 @@ export async function initWechatSDK(): Promise<boolean> {
         // 后端返回的配置不正确，使用默认配置
         wx.config({
           debug: false, // 关闭调试模式，避免弹框干扰用户
-          appId: 'wx4ef1d5545baf5368', // 用户提供的真实 AppID
           timestamp: Math.floor(Date.now() / 1000),
           nonceStr: 'nonce' + Date.now(),
           signature: 'signature' + Date.now(),
@@ -72,7 +71,7 @@ export async function initWechatSDK(): Promise<boolean> {
       // 后端接口未实现时，使用用户提供的 AppID 配置
       wx.config({
           debug: false, // 关闭调试模式，避免弹框干扰用户
-          appId: 'wx4ef1d5545baf5368', // 用户提供的真实 AppID
+          appId: '', // 用户提供的真实 AppID
           timestamp: Math.floor(Date.now() / 1000),
           nonceStr: 'nonce' + Date.now(),
           signature: 'signature' + Date.now(),

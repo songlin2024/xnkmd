@@ -26,8 +26,8 @@ class Wechat extends BaseController
             }
             
             // 公众号配置（从环境变量读取）
-            $appId = env('WECHAT_APPID', 'wx4ef1d5545baf5368');
-            $appSecret = env('WECHAT_APPSECRET', '7e9c0879ef99bd84f0d0f1ef010b9713');
+            $appId = env('WECHAT_APPID', '');
+            $appSecret = env('WECHAT_APPSECRET', '');
             
             if (!$appSecret) {
                 return json([
