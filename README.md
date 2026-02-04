@@ -400,6 +400,5 @@ THINKPHP/
 
 ---
 
-**项目状态**：已部署并运行
-**最后更新**：2026-02-04
-**部署地址**：https://h5.kct.cn/
+如需商用请联系作者：joshua49480618@gmail.com
+友情项目:www.cdrcfc.com.cn
