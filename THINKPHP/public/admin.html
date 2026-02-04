@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>孔明灯管理后台</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .nav {
+            background-color: #333;
+            color: #fff;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+        
+        .nav ul {
+            list-style: none;
+            display: flex;
+        }
+        
+        .nav li {
+            margin-right: 20px;
+        }
+        
+        .nav a {
+            color: #fff;
+            text-decoration: none;
+            padding: 5px 10px;
+            border-radius: 3px;
+        }
+        
+        .nav a:hover {
+            background-color: #555;
+        }
+        
+        .content {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f2f2f2;
+        }
+        
+        .btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            margin-right: 5px;
+        }
+        
+        .btn-primary {
+            background-color: #4CAF50;
+            color: white;
+        }
+        
+        .btn-danger {
+            background-color: #f44336;
+            color: white;
+        }
+        
+        .btn-warning {
+            background-color: #ff9800;
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 3px;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 5px;
+        }
+        
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>孔明灯管理后台</h1>
+        
+        <div class="nav">
+            <ul>
+                <li><a href="#" data-tab="prize">奖品管理</a></li>
+                <li><a href="#" data-tab="lantern">孔明灯审核</a></li>
+                <li><a href="#" data-tab="award">获奖信息</a></li>
+                <li style="margin-left: auto;"><a href="#" onclick="logout()">退出登录</a></li>
+            </ul>
+        </div>
+        
+        <div class="content">
+            <!-- 奖品管理 -->
+            <div class="tab-content active" id="prize">
+                <h2>奖品管理</h2>
+                <button class="btn btn-primary" onclick="openPrizeModal()">添加奖品</button>
+                <table id="prize-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>封面</th>
+                            <th>名称</th>
+                            <th>描述</th>
+                            <th>库存</th>
+                            <th>概率</th>
+                            <th>状态</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 奖品数据将通过AJAX加载 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 孔明灯审核 -->
+            <div class="tab-content" id="lantern">
+                <h2>孔明灯审核</h2>
+                <button class="btn btn-warning" onclick="loadPendingLanterns()">查看待审核</button>
+                <table id="lantern-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>联系人</th>
+                            <th>联系电话</th>
+                            <th>企业名称</th>
+                            <th>内容</th>
+                            <th>状态</th>
+                            <th>创建时间</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 孔明灯数据将通过AJAX加载 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 获奖信息 -->
+            <div class="tab-content" id="award">
+                <h2>获奖信息</h2>
+                <table id="award-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>联系人</th>
+                            <th>联系电话</th>
+                            <th>企业名称</th>
+                            <th>奖品</th>
+                            <th>状态</th>
+                            <th>获奖时间</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- 获奖信息将通过AJAX加载 -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 奖品编辑模态框 -->
+    <div id="prize-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closePrizeModal()">&times;</span>
+            <h3>奖品编辑</h3>
+            <form id="prize-form">
+                <input type="hidden" id="prize-id">
+                <div class="form-group">
+                    <label for="prize-name">名称</label>
+                    <input type="text" id="prize-name" required>
+                </div>
+                <div class="form-group">
+                    <label for="prize-description">描述</label>
+                    <textarea id="prize-description"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="prize-stock">库存</label>
+                    <input type="number" id="prize-stock" required min="0">
+                </div>
+                <div class="form-group">
+                    <label for="prize-probability">概率</label>
+                    <input type="number" id="prize-probability" required min="0" max="100" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label for="prize-status">状态</label>
+                    <select id="prize-status">
+                        <option value="1">启用</option>
+                        <option value="0">禁用</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="prize-cover">封面</label>
+                    <input type="file" id="prize-cover" name="cover" accept="image/*">
+                    <div id="cover-preview" style="margin-top: 10px;"></div>
+                </div>
+                <button type="submit" class="btn btn-primary">保存</button>
+            </form>
+        </div>
+    </div>
+    
+    <script>
+        // 切换标签
+        document.querySelectorAll('.nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+                const tabId = this.getAttribute('data-tab');
+                
+                // 隐藏所有标签内容
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // 显示选中的标签内容
+                document.getElementById(tabId).classList.add('active');
+                
+                // 加载对应的数据
+                if (tabId === 'prize') {
+                    loadPrizes();
+                } else if (tabId === 'lantern') {
+                    loadLanterns();
+                } else if (tabId === 'award') {
+                    loadAwards();
+                }
+            });
+        });
+        
+        // 全局错误处理函数
+        function handleFetchError(error, endpoint) {
+            console.error(`请求 ${endpoint} 失败:`, error);
+            alert(`获取${endpoint}数据失败，请检查网络连接`);
+        }
+        
+        // 加载奖品数据
+        function loadPrizes() {
+            console.log('开始加载奖品数据...');
+            console.log('当前页面 URL:', window.location.href);
+            
+            // 构建完整的 API URL
+            const apiUrl = window.location.origin + '/admin/prize';
+            console.log('API 请求 URL:', apiUrl);
+            
+            fetch(apiUrl)
+                .then(response => {
+                    console.log('奖品接口响应状态:', response.status);
+                    console.log('奖品接口响应状态文本:', response.statusText);
+                    console.log('奖品接口响应头:', response.headers);
+                    
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}, text: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('奖品数据:', data);
+                    const tbody = document.querySelector('#prize-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    if (Array.isArray(data)) {
+                        if (data.length === 0) {
+                            console.log('奖品数据为空数组');
+                            tbody.innerHTML = '<tr><td colspan="7">暂无奖品数据</td></tr>';
+                        } else {
+                            data.forEach(prize => {
+                                const row = document.createElement('tr');
+                            const coverHtml = prize.cover ? `<img src="${prize.cover}" style="max-width: 80px; max-height: 60px;">` : '无';
+                            row.innerHTML = `
+                                <td>${prize.id}</td>
+                                <td>${coverHtml}</td>
+                                <td>${prize.name}</td>
+                                <td>${prize.description}</td>
+                                <td>${prize.stock}</td>
+                                <td>${prize.probability}%</td>
+                                <td>${prize.status ? '启用' : '禁用'}</td>
+                                <td>
+                                    <button class="btn btn-primary" onclick="editPrize(${prize.id})">编辑</button>
+                                    <button class="btn btn-danger" onclick="deletePrize(${prize.id})">删除</button>
+                                </td>
+                            `;
+                                tbody.appendChild(row);
+                            });
+                        }
+                    } else {
+                        console.warn('奖品数据格式错误:', data);
+                        tbody.innerHTML = '<tr><td colspan="7">暂无奖品数据</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载奖品数据错误:', error);
+                    handleFetchError(error, '奖品');
+                });
+        }
+        
+        // 加载孔明灯数据
+        function loadLanterns() {
+            console.log('开始加载孔明灯数据...');
+            fetch('/admin/lantern')
+                .then(response => {
+                    console.log('孔明灯接口响应状态:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('孔明灯数据:', data);
+                    const tbody = document.querySelector('#lantern-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    if (Array.isArray(data)) {
+                        data.forEach(lantern => {
+                            const row = document.createElement('tr');
+                            const statusText = lantern.status === 0 ? '待审核' : lantern.status === 1 ? '已通过' : '已拒绝';
+                            let actions = '';
+                            
+                            if (lantern.status === 0) {
+                                actions = `
+                                    <button class="btn btn-primary" onclick="approveLantern(${lantern.id})">通过</button>
+                                    <button class="btn btn-danger" onclick="rejectLantern(${lantern.id})">拒绝</button>
+                                `;
+                            }
+                            
+                            row.innerHTML = `
+                                <td>${lantern.id}</td>
+                                <td>${lantern.name || lantern.user?.username || '未知'}</td>
+                                <td>${lantern.phone || lantern.user?.phone || '未知'}</td>
+                                <td>${lantern.company || '未知'}</td>
+                                <td>${lantern.content}</td>
+                                <td>${statusText}</td>
+                                <td>${lantern.created_at}</td>
+                                <td>${actions}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        console.warn('孔明灯数据格式错误:', data);
+                        tbody.innerHTML = '<tr><td colspan="8">暂无孔明灯数据</td></tr>';
+                    }
+                })
+                .catch(error => handleFetchError(error, '孔明灯'));
+        }
+        
+        // 加载待审核孔明灯
+        function loadPendingLanterns() {
+            console.log('开始加载待审核孔明灯数据...');
+            
+            // 构建完整的 API URL
+            const apiUrl = window.location.origin + '/admin/lantern/pending';
+            console.log('API 请求 URL:', apiUrl);
+            
+            fetch(apiUrl)
+                .then(response => {
+                    console.log('待审核孔明灯接口响应状态:', response.status);
+                    console.log('待审核孔明灯接口响应状态文本:', response.statusText);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}, text: ${response.statusText}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('待审核孔明灯数据:', data);
+                    const tbody = document.querySelector('#lantern-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    if (Array.isArray(data)) {
+                        if (data.length === 0) {
+                            console.log('待审核孔明灯数据为空数组');
+                            tbody.innerHTML = '<tr><td colspan="8">暂无待审核孔明灯</td></tr>';
+                        } else {
+                            data.forEach(lantern => {
+                                const row = document.createElement('tr');
+                                
+                                row.innerHTML = `
+                                    <td>${lantern.id}</td>
+                                    <td>${lantern.name || '未知'}</td>
+                                    <td>${lantern.phone || '未知'}</td>
+                                    <td>${lantern.company || '未知'}</td>
+                                    <td>${lantern.content}</td>
+                                    <td>${lantern.status === 0 ? '待审核' : lantern.status === 1 ? '已通过' : '已拒绝'}</td>
+                                    <td>${lantern.created_at}</td>
+                                    <td>
+                                        <button class="btn btn-primary" onclick="approveLantern(${lantern.id})">通过</button>
+                                        <button class="btn btn-danger" onclick="rejectLantern(${lantern.id})">拒绝</button>
+                                    </td>
+                                `;
+                                tbody.appendChild(row);
+                            });
+                        }
+                    } else {
+                        console.warn('待审核孔明灯数据格式错误:', data);
+                        tbody.innerHTML = '<tr><td colspan="8">暂无待审核孔明灯</td></tr>';
+                    }
+                })
+                .catch(error => {
+                    console.error('加载待审核孔明灯数据错误:', error);
+                    handleFetchError(error, '待审核孔明灯');
+                });
+        }
+        
+        // 加载获奖信息
+        function loadAwards() {
+            console.log('开始加载获奖信息...');
+            fetch('/admin/award')
+                .then(response => {
+                    console.log('获奖信息接口响应状态:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('获奖信息数据:', data);
+                    const tbody = document.querySelector('#award-table tbody');
+                    tbody.innerHTML = '';
+                    
+                    if (Array.isArray(data)) {
+                        data.forEach(award => {
+                            const row = document.createElement('tr');
+                            row.innerHTML = `
+                                <td>${award.id}</td>
+                                <td>${award.lantern?.name || '未知'}</td>
+                                <td>${award.lantern?.phone || '未知'}</td>
+                                <td>${award.lantern?.company || '未知'}</td>
+                                <td>${award.prize?.name || '未知'}</td>
+                                <td>${award.status ? '已领取' : '未领取'}</td>
+                                <td>${award.created_at}</td>
+                            `;
+                            tbody.appendChild(row);
+                        });
+                    } else {
+                        console.warn('获奖信息数据格式错误:', data);
+                        tbody.innerHTML = '<tr><td colspan="7">暂无获奖信息</td></tr>';
+                    }
+                })
+                .catch(error => handleFetchError(error, '获奖信息'));
+        }
+        
+        // 打开奖品编辑模态框
+        function openPrizeModal(prize = null) {
+            const modal = document.getElementById('prize-modal');
+            const form = document.getElementById('prize-form');
+            const coverPreview = document.getElementById('cover-preview');
+            
+            console.log('打开奖品编辑模态框，接收到的奖品数据:', prize);
+            
+            if (prize) {
+                // 检查奖品对象是否包含必要的属性
+                console.log('奖品 ID:', prize.id);
+                console.log('奖品名称:', prize.name);
+                console.log('奖品描述:', prize.description);
+                console.log('奖品库存:', prize.stock);
+                console.log('奖品概率:', prize.probability);
+                console.log('奖品状态:', prize.status);
+                console.log('奖品封面:', prize.cover);
+                
+                document.getElementById('prize-id').value = prize.id || '';
+                document.getElementById('prize-name').value = prize.name || '';
+                document.getElementById('prize-description').value = prize.description || '';
+                document.getElementById('prize-stock').value = prize.stock || '';
+                document.getElementById('prize-probability').value = prize.probability || '';
+                document.getElementById('prize-status').value = prize.status || '';
+                
+                // 显示封面预览
+                if (prize.cover) {
+                    coverPreview.innerHTML = `<img src="${prize.cover}" style="max-width: 200px; max-height: 150px;">`;
+                } else {
+                    coverPreview.innerHTML = '';
+                }
+            } else {
+                form.reset();
+                document.getElementById('prize-id').value = '';
+                coverPreview.innerHTML = '';
+            }
+            
+            modal.style.display = 'block';
+        }
+        
+        // 关闭奖品编辑模态框
+        function closePrizeModal() {
+            document.getElementById('prize-modal').style.display = 'none';
+        }
+        
+        // 编辑奖品
+        function editPrize(id) {
+            console.log(`开始编辑奖品 ID: ${id}`);
+            // 构建完整的 API URL
+            const apiUrl = window.location.origin + `/admin/prize/${id}`;
+            console.log('奖品详情 API URL:', apiUrl);
+            fetch(apiUrl)
+                .then(response => {
+                    console.log('奖品详情接口响应状态:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(prize => {
+                    console.log('奖品详情数据:', prize);
+                    // 检查返回的数据是否是数组
+                    if (Array.isArray(prize)) {
+                        console.warn('奖品详情数据是数组，取第一个元素');
+                        prize = prize[0];
+                    }
+                    openPrizeModal(prize);
+                })
+                .catch(error => handleFetchError(error, '奖品详情'));
+        }
+        
+        // 删除奖品
+        function deletePrize(id) {
+            if (confirm('确定要删除这个奖品吗？')) {
+                console.log(`开始删除奖品 ID: ${id}`);
+                fetch(`/admin/prize/${id}/delete`, {
+                    method: 'DELETE'
+                })
+                .then(response => {
+                    console.log('删除奖品接口响应状态:', response.status);
+                    if (!response.ok) {
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('删除结果:', data);
+                    if (data.success) {
+                        loadPrizes();
+                        alert('奖品删除成功');
+                    } else {
+                        alert('奖品删除失败');
+                    }
+                })
+                .catch(error => handleFetchError(error, '删除奖品'));
+            }
+        }
+        
+        // 审核通过孔明灯
+        function approveLantern(id) {
+            console.log(`开始通过孔明灯 ID: ${id}`);
+            fetch(`/admin/lantern/${id}/approve`, {
+                method: 'POST'
+            })
+            .then(response => {
+                console.log('通过孔明灯接口响应状态:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('通过结果:', data);
+                loadLanterns();
+                alert('孔明灯审核通过');
+            })
+            .catch(error => handleFetchError(error, '通过孔明灯'));
+        }
+        
+        // 拒绝孔明灯
+        function rejectLantern(id) {
+            console.log(`开始拒绝孔明灯 ID: ${id}`);
+            fetch(`/admin/lantern/${id}/reject`, {
+                method: 'POST'
+            })
+            .then(response => {
+                console.log('拒绝孔明灯接口响应状态:', response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log('拒绝结果:', data);
+                loadLanterns();
+                alert('孔明灯审核拒绝');
+            })
+            .catch(error => handleFetchError(error, '拒绝孔明灯'));
+        }
+        
+        // 提交奖品表单
+        document.getElementById('prize-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const id = document.getElementById('prize-id').value;
+            const formData = new FormData();
+            
+            // 添加表单数据
+            formData.append('name', document.getElementById('prize-name').value);
+            formData.append('description', document.getElementById('prize-description').value);
+            formData.append('stock', document.getElementById('prize-stock').value);
+            formData.append('probability', document.getElementById('prize-probability').value);
+            formData.append('status', document.getElementById('prize-status').value);
+            
+            // 添加文件
+            const coverFile = document.getElementById('prize-cover').files[0];
+            if (coverFile) {
+                formData.append('cover', coverFile);
+            }
+            
+            const baseUrl = window.location.origin;
+            const url = id ? `${baseUrl}/admin/prize/${id}/edit` : `${baseUrl}/admin/prize/add`;
+            const method = 'POST';
+            const action = id ? '编辑' : '添加';
+            
+            // 打印FormData内容
+            console.log(`${action}奖品URL:`, url);
+            console.log(`${action}奖品方法:`, method);
+            console.log(`${action}奖品名称:`, document.getElementById('prize-name').value);
+            console.log(`${action}奖品描述:`, document.getElementById('prize-description').value);
+            console.log(`${action}奖品库存:`, document.getElementById('prize-stock').value);
+            console.log(`${action}奖品概率:`, document.getElementById('prize-probability').value);
+            console.log(`${action}奖品状态:`, document.getElementById('prize-status').value);
+            console.log(`${action}奖品封面:`, document.getElementById('prize-cover').files[0]);
+            
+            fetch(url, {
+                method: method,
+                body: formData
+            })
+            .then(response => {
+                console.log(`${action}奖品接口响应状态:`, response.status);
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return response.json();
+            })
+            .then(data => {
+                console.log(`${action}奖品结果:`, data);
+                closePrizeModal();
+                loadPrizes();
+                alert(`奖品${action}成功`);
+            })
+            .catch(error => handleFetchError(error, `${action}奖品`));
+        });
+        
+        // 页面加载完成后加载默认数据
+        window.onload = function() {
+            loadPrizes();
+        };
+        
+        // 登出函数
+        function logout() {
+            if (confirm('确定要退出登录吗？')) {
+                window.location.href = '/admin/login/logout';
+            }
+        }
+        
+        // 点击模态框外部关闭
+        window.onclick = function(event) {
+            const modal = document.getElementById('prize-modal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

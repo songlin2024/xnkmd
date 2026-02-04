@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>祈福孔明灯</title>
+    <!-- 微信分享 meta 标签 -->
+    <meta property="og:title" content="祈福孔明灯" />
+    <meta property="og:description" content="点亮心灯，链接未来" />
+    <meta property="og:image" content="https://h5.kct.cn/logo.jpg" />
+    <meta property="og:url" content="https://h5.kct.cn/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="祈福孔明灯" />
+    <meta property="og:image:width" content="300" />
+    <meta property="og:image:height" content="300" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <!-- Twitter 分享 meta 标签 -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="祈福孔明灯" />
+    <meta name="twitter:description" content="点亮心灯，链接未来" />
+    <meta name="twitter:image" content="https://h5.kct.cn/logo.jpg" />
+    <meta name="twitter:url" content="https://h5.kct.cn/" />
+    <!-- 微信分享专用 meta 标签 -->
+    <meta name="description" content="点亮心灯，链接未来" />
+    <meta name="image" content="https://h5.kct.cn/logo.jpg" />
+    <meta name="keywords" content="祈福,孔明灯,新年,愿望" />
+    <!-- 微信小程序相关标签 -->
+    <meta name="wx_appid" content="" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ma+Shan+Zheng&family=Noto+Sans+SC:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 微信JS-SDK -->
+    <script src="https://res.wx.qq.com/open/js/jweixin-1.6.0.js"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              'night-start': '#0f0c29',
+              'night-mid': '#302b63',
+              'night-end': '#24243e',
+              'neon-red': '#ff4d4d',
+              'neon-orange': '#ff9f43',
+              'neon-gold': '#feca57',
+            },
+            fontFamily: {
+              'calligraphy': ['"Ma Shan Zheng"', 'cursive'],
+              'sans': ['"Noto Sans SC"', '"PingFang SC"', 'sans-serif'],
+            },
+            backgroundImage: {
+              'glass-dark': 'linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.05))',
+              'glass-light': 'linear-gradient(135deg, rgba(255, 255, 255, 0.4), rgba(255, 255, 255, 0.2))',
+              'btn-gradient': 'linear-gradient(90deg, #ff416c 0%, #ff4b2b 100%)',
+            },
+            animation: {
+              'float': 'float 6s ease-in-out infinite',
+              'pulse-glow': 'pulseGlow 3s infinite',
+              'shine': 'shine 3s infinite',
+              'rise': 'rise 20s linear infinite',
+            },
+            keyframes: {
+              float: {
+                '0%, 100%': { transform: 'translateY(0)' },
+                '50%': { transform: 'translateY(-20px)' },
+              },
+              pulseGlow: {
+                '0%, 100%': { boxShadow: '0 0 20px rgba(255, 77, 77, 0.5)' },
+                '50%': { boxShadow: '0 0 40px rgba(255, 77, 77, 0.8)' },
+              },
+              shine: {
+                '0%': { transform: 'translateX(-100%) skewX(-15deg)' },
+                '100%': { transform: 'translateX(200%) skewX(-15deg)' }
+              },
+              rise: {
+                '0%': { transform: 'translateY(0) translateX(0)', opacity: '0' },
+                '10%': { opacity: '1' },
+                '50%': { transform: 'translateY(-60vh) translateX(20px)', opacity: '1' },
+                '100%': { transform: 'translateY(-140vh) translateX(-20px)', opacity: '0' }
+              }
+            }
+          }
+        }
+      }
+    </script>
+    <style>
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0f0c29;
+        font-family: 'Noto Sans SC', sans-serif;
+        color: white;
+      }
+      .glass-panel {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+      }
+      .glass-btn {
+        background: rgba(255, 255, 255, 0.1);
+        backdrop-filter: blur(4px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        transition: all 0.3s ease;
+      }
+      .glass-btn:active {
+        transform: scale(0.95);
+        background: rgba(255, 255, 255, 0.2);
+      }
+      .text-glow {
+        text-shadow: 0 0 10px rgba(255, 255, 255, 0.5), 0 0 20px rgba(255, 77, 77, 0.5);
+      }
+      .no-scrollbar::-webkit-scrollbar {
+        display: none;
+      }
+    </style>
+  <script type="importmap">
+{
+  "imports": {
+    "react": "https://esm.sh/react@^19.2.4",
+    "react-dom/": "https://esm.sh/react-dom@^19.2.4/",
+    "react/": "https://esm.sh/react@^19.2.4/",
+    "lucide-react": "https://esm.sh/lucide-react@^0.563.0"
+  }
+}
+</script>
+</head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/index.tsx"></script>
+  </body>
+</html>
